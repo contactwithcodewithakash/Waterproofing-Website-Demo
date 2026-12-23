@@ -8,7 +8,9 @@ const crypto = require('node:crypto');
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const DATA_DIR = path.join(__dirname, 'data');
+const DATA_DIR = process.env.VERCEL
+  ? path.join('/tmp', 'waterproofing-care-data')
+  : path.join(__dirname, 'data');
 
 const FILES = {
   inspections: path.join(DATA_DIR, 'inspections.json'),
@@ -526,6 +528,7 @@ function serveStatic(req, res, pathname) {
 
 // ---------- API Router ----------
 async function handleApi(req, res, urlObj) {
+  ensureDataFiles();
   const { pathname, searchParams } = urlObj;
   const method = req.method || 'GET';
 
@@ -908,19 +911,22 @@ async function handleApi(req, res, urlObj) {
 }
 
 // ---------- Boot ----------
-ensureDataFiles();
+if (require.main === module) {
+  ensureDataFiles();
+  const server = http.createServer((req, res) => {
+    const urlObj = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+    if (urlObj.pathname.startsWith('/api/')) {
+      return handleApi(req, res, urlObj);
+    }
+    return serveStatic(req, res, urlObj.pathname);
+  });
 
-const server = http.createServer((req, res) => {
-  const urlObj = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
-  if (urlObj.pathname.startsWith('/api/')) {
-    return handleApi(req, res, urlObj);
-  }
-  return serveStatic(req, res, urlObj.pathname);
-});
+  server.listen(PORT, HOST, () => {
+    console.log(`\n  Waterproofing Care Demo Server running`);
+    console.log(`  Main Website : http://localhost:${PORT}`);
+    console.log(`  Lead CRM     : http://localhost:${PORT}/admin.html`);
+    console.log(`  API Health   : http://localhost:${PORT}/api/health\n`);
+  });
+}
 
-server.listen(PORT, HOST, () => {
-  console.log(`\n  Waterproofing Care Demo Server running`);
-  console.log(`  Main Website : http://localhost:${PORT}`);
-  console.log(`  Lead CRM     : http://localhost:${PORT}/admin.html`);
-  console.log(`  API Health   : http://localhost:${PORT}/api/health\n`);
-});
+module.exports = { handleApi, ensureDataFiles };
