@@ -911,15 +911,17 @@ async function handleApi(req, res, urlObj) {
 }
 
 // ---------- Boot ----------
+function requestHandler(req, res) {
+  const urlObj = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+  if (urlObj.pathname.startsWith('/api/')) {
+    return handleApi(req, res, urlObj);
+  }
+  return serveStatic(req, res, urlObj.pathname);
+}
+
 if (require.main === module) {
   ensureDataFiles();
-  const server = http.createServer((req, res) => {
-    const urlObj = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
-    if (urlObj.pathname.startsWith('/api/')) {
-      return handleApi(req, res, urlObj);
-    }
-    return serveStatic(req, res, urlObj.pathname);
-  });
+  const server = http.createServer(requestHandler);
 
   server.listen(PORT, HOST, () => {
     console.log(`\n  Waterproofing Care Demo Server running`);
@@ -929,4 +931,6 @@ if (require.main === module) {
   });
 }
 
-module.exports = { handleApi, ensureDataFiles };
+requestHandler.handleApi = handleApi;
+requestHandler.ensureDataFiles = ensureDataFiles;
+module.exports = requestHandler;
