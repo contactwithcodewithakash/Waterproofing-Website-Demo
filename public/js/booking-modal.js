@@ -9,6 +9,8 @@
   const MODAL_ID = 'globalBookingModal';
   let attachedEstimate = '';
   let lastRecord = null;
+  let currentStep = 1;
+  const TOTAL_STEPS = 3;
 
   const SERVICE_OPTIONS = [
     'Terrace & Roof Waterproofing',
@@ -93,70 +95,133 @@
               <button type="button" id="gbClearEst" title="Remove attached estimate" aria-label="Remove attached estimate" style="width:28px;height:28px;border-radius:50%;display:grid;place-items:center;cursor:pointer;flex-shrink:0;">&times;</button>
             </div>
 
+            <div class="gb-stepper" id="gbStepper" role="tablist" aria-label="Booking progress">
+              <button type="button" class="gb-step-pill active" data-step-target="1">
+                <span class="gb-step-num">1</span>
+                <span class="gb-step-label">Contact</span>
+              </button>
+              <span class="gb-step-line" aria-hidden="true"></span>
+              <button type="button" class="gb-step-pill" data-step-target="2">
+                <span class="gb-step-num">2</span>
+                <span class="gb-step-label">Address</span>
+              </button>
+              <span class="gb-step-line" aria-hidden="true"></span>
+              <button type="button" class="gb-step-pill" data-step-target="3">
+                <span class="gb-step-num">3</span>
+                <span class="gb-step-label">Scope &amp; Slot</span>
+              </button>
+            </div>
+            <div class="gb-progress-track" aria-hidden="true">
+              <div class="gb-progress-fill" id="gbProgressFill" style="width:33.33%;"></div>
+            </div>
+
             <form id="gbForm" novalidate>
-              <div class="form-grid">
-                <div class="form-field">
-                  <label for="gbName">Full Name *</label>
-                  <input type="text" id="gbName" name="name" placeholder="Sample Client" required />
+              <!-- Step 1: Contact Details -->
+              <div class="gb-step-pane active" data-step-pane="1">
+                <div class="gb-step-heading">
+                  <h4>Step 1 of 3 · Your Contact Details</h4>
+                  <p>So our inspection engineer can coordinate arrival with you.</p>
                 </div>
-                <div class="form-field">
-                  <label for="gbPhone">Mobile Number *</label>
-                  <input type="tel" id="gbPhone" name="phone" placeholder="10-digit mobile" maxlength="10" required />
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label for="gbName">Full Name *</label>
+                    <input type="text" id="gbName" name="name" placeholder="Sample Client" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="gbPhone">Mobile Number *</label>
+                    <input type="tel" id="gbPhone" name="phone" placeholder="10-digit mobile" maxlength="10" required />
+                  </div>
+                  <div class="form-field full">
+                    <label for="gbEmail">Email Address (Optional)</label>
+                    <input type="email" id="gbEmail" name="email" placeholder="name@example.com" />
+                  </div>
                 </div>
-                <div class="form-field full">
-                  <label for="gbAddr1">Address Line 1 *</label>
-                  <input type="text" id="gbAddr1" name="addressLine1" placeholder="Flat / Plot No., Building / Society Name, Street" required />
+                <div class="gb-step-actions end">
+                  <button type="button" class="btn btn-primary" id="gbNext1">
+                    Next: Site Address &rarr;
+                  </button>
                 </div>
-                <div class="form-field full">
-                  <label for="gbAddr2">Address Line 2</label>
-                  <input type="text" id="gbAddr2" name="addressLine2" placeholder="Landmark, Area / Locality, City" />
+              </div>
+
+              <!-- Step 2: Site Address -->
+              <div class="gb-step-pane" data-step-pane="2" hidden>
+                <div class="gb-step-heading">
+                  <h4>Step 2 of 3 · Site Address</h4>
+                  <p>Where should our waterproofing engineer inspect?</p>
                 </div>
-                <div class="form-field">
-                  <label for="gbEmail">Email Address</label>
-                  <input type="email" id="gbEmail" name="email" placeholder="name@example.com" />
+                <div class="form-grid">
+                  <div class="form-field full">
+                    <label for="gbAddr1">Address Line 1 *</label>
+                    <input type="text" id="gbAddr1" name="addressLine1" placeholder="Flat / Plot No., Building / Society Name, Street" required />
+                  </div>
+                  <div class="form-field full">
+                    <label for="gbAddr2">Address Line 2 (Optional)</label>
+                    <input type="text" id="gbAddr2" name="addressLine2" placeholder="Landmark, Area / Locality, City" />
+                  </div>
+                  <div class="form-field full">
+                    <label for="gbPin">PIN Code (Optional)</label>
+                    <input type="text" id="gbPin" name="pincode" placeholder="411004" maxlength="6" />
+                  </div>
                 </div>
-                <div class="form-field">
-                  <label for="gbPin">PIN Code</label>
-                  <input type="text" id="gbPin" name="pincode" placeholder="411004" maxlength="6" />
+                <div class="gb-step-actions">
+                  <button type="button" class="btn btn-outline" id="gbPrev2">
+                    &larr; Back
+                  </button>
+                  <button type="button" class="btn btn-primary" id="gbNext2">
+                    Next: Scope &amp; Slot &rarr;
+                  </button>
                 </div>
-                <div class="form-field">
-                  <label for="gbProperty">Property Type</label>
-                  <select id="gbProperty" name="propertyType">
-                    <option>Housing Society</option>
-                    <option>Apartment / Flat</option>
-                    <option>Independent Villa / Bungalow</option>
-                    <option>Commercial / Office</option>
-                    <option>Industrial Warehouse</option>
-                  </select>
+              </div>
+
+              <!-- Step 3: Scope & Slot -->
+              <div class="gb-step-pane" data-step-pane="3" hidden>
+                <div class="gb-step-heading">
+                  <h4>Step 3 of 3 · Leakage Scope &amp; Visit Slot</h4>
+                  <p>Pick your preferred date, time slot, and area details.</p>
                 </div>
-                <div class="form-field">
-                  <label for="gbService">Required Scope</label>
-                  <select id="gbService" name="service">
-                    ${SERVICE_OPTIONS.map((opt) => `<option>${esc(opt)}</option>`).join('')}
-                  </select>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label for="gbProperty">Property Type</label>
+                    <select id="gbProperty" name="propertyType">
+                      <option>Housing Society</option>
+                      <option>Apartment / Flat</option>
+                      <option>Independent Villa / Bungalow</option>
+                      <option>Commercial / Office</option>
+                      <option>Industrial Warehouse</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="gbService">Required Scope</label>
+                    <select id="gbService" name="service">
+                      ${SERVICE_OPTIONS.map((opt) => `<option>${esc(opt)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="gbArea">Approx. Area (sq.ft.)</label>
+                    <input type="number" id="gbArea" name="area" min="50" max="100000" value="1200" />
+                  </div>
+                  <div class="form-field">
+                    <label for="gbDate">Preferred Date</label>
+                    <input type="date" id="gbDate" name="preferredDate" />
+                  </div>
+                  <div class="form-field full">
+                    <label for="gbSlot">Preferred Time Slot</label>
+                    <select id="gbSlot" name="timeSlot">
+                      <option>10:00 AM – 1:00 PM</option>
+                      <option>2:00 PM – 5:00 PM</option>
+                      <option>5:00 PM – 7:00 PM</option>
+                    </select>
+                  </div>
+                  <div class="form-field full">
+                    <label for="gbMsg">Leakage Details (Optional)</label>
+                    <textarea id="gbMsg" name="message" rows="2" placeholder="Where is dampness/seepage visible?"></textarea>
+                  </div>
                 </div>
-                <div class="form-field">
-                  <label for="gbArea">Approx. Area (sq.ft.)</label>
-                  <input type="number" id="gbArea" name="area" min="50" max="100000" value="1200" />
-                </div>
-                <div class="form-field">
-                  <label for="gbDate">Preferred Date</label>
-                  <input type="date" id="gbDate" name="preferredDate" />
-                </div>
-                <div class="form-field full">
-                  <label for="gbSlot">Preferred Time Slot</label>
-                  <select id="gbSlot" name="timeSlot">
-                    <option>10:00 AM – 1:00 PM</option>
-                    <option>2:00 PM – 5:00 PM</option>
-                    <option>5:00 PM – 7:00 PM</option>
-                  </select>
-                </div>
-                <div class="form-field full">
-                  <label for="gbMsg">Leakage Details (Optional)</label>
-                  <textarea id="gbMsg" name="message" rows="2" placeholder="Where is dampness/seepage visible?"></textarea>
-                </div>
-                <div class="form-field full">
-                  <button type="submit" class="btn btn-primary btn-lg btn-block" id="gbSubmitBtn">
+                <div class="gb-step-actions">
+                  <button type="button" class="btn btn-outline" id="gbPrev3">
+                    &larr; Back
+                  </button>
+                  <button type="submit" class="btn btn-primary" id="gbSubmitBtn">
                     Confirm Free Site Inspection
                   </button>
                 </div>
@@ -198,9 +263,46 @@
       showMiniToast('Attached recommendation removed.', 'info');
     });
 
+    // Multi-step navigation
+    document.getElementById('gbNext1')?.addEventListener('click', () => {
+      if (validateStep(1)) setStep(2);
+    });
+    document.getElementById('gbPrev2')?.addEventListener('click', () => setStep(1));
+    document.getElementById('gbNext2')?.addEventListener('click', () => {
+      if (validateStep(2)) setStep(3);
+    });
+    document.getElementById('gbPrev3')?.addEventListener('click', () => setStep(2));
+
+    modal.querySelectorAll('.gb-step-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const target = Number(pill.dataset.stepTarget || 1);
+        if (target === currentStep) return;
+        if (target < currentStep) {
+          setStep(target);
+          return;
+        }
+        // Validate intermediate steps before jumping forward
+        for (let s = currentStep; s < target; s++) {
+          if (!validateStep(s)) return;
+        }
+        setStep(target);
+      });
+    });
+
+    // Prevent Enter key in Step 1/2 inputs from skipping validation
+    document.getElementById('gbForm')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.tagName === 'INPUT' && currentStep < TOTAL_STEPS) {
+        e.preventDefault();
+        if (validateStep(currentStep)) setStep(currentStep + 1);
+      }
+    });
+
     // Submit handler
     document.getElementById('gbForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!validateStep(1)) return setStep(1);
+      if (!validateStep(2)) return setStep(2);
+
       const form = e.currentTarget;
       const fd = new FormData(form);
       const payload = {
@@ -218,19 +320,6 @@
         timeSlot: String(fd.get('timeSlot') || ''),
         message: String(fd.get('message') || '').trim(),
       };
-
-      if (payload.name.length < 2) {
-        document.getElementById('gbName').focus();
-        return showMiniToast('Please enter your full name.', 'error');
-      }
-      if (!/^[6-9]\d{9}$/.test(payload.phone)) {
-        document.getElementById('gbPhone').focus();
-        return showMiniToast('Please enter a valid 10-digit Indian mobile number.', 'error');
-      }
-      if (payload.addressLine1.length < 4) {
-        document.getElementById('gbAddr1').focus();
-        return showMiniToast('Please enter your Address Line 1.', 'error');
-      }
 
       const btn = document.getElementById('gbSubmitBtn');
       btn.disabled = true;
@@ -362,6 +451,88 @@
     });
   }
 
+  function validateStep(step) {
+    if (step === 1) {
+      const nameEl = document.getElementById('gbName');
+      const phoneEl = document.getElementById('gbPhone');
+      const emailEl = document.getElementById('gbEmail');
+      const name = (nameEl?.value || '').trim();
+      const phone = (phoneEl?.value || '').replace(/\D/g, '');
+      const email = (emailEl?.value || '').trim();
+
+      if (name.length < 2) {
+        nameEl?.focus();
+        showMiniToast('Please enter your full name.', 'error');
+        return false;
+      }
+      if (!/^[6-9]\d{9}$/.test(phone)) {
+        phoneEl?.focus();
+        showMiniToast('Please enter a valid 10-digit Indian mobile number.', 'error');
+        return false;
+      }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        emailEl?.focus();
+        showMiniToast('Please enter a valid email address.', 'error');
+        return false;
+      }
+      return true;
+    }
+
+    if (step === 2) {
+      const addr1El = document.getElementById('gbAddr1');
+      const pinEl = document.getElementById('gbPin');
+      const addr1 = (addr1El?.value || '').trim();
+      const pin = (pinEl?.value || '').replace(/\D/g, '');
+
+      if (addr1.length < 4) {
+        addr1El?.focus();
+        showMiniToast('Please enter your Address Line 1.', 'error');
+        return false;
+      }
+      if (pin && pin.length !== 6) {
+        pinEl?.focus();
+        showMiniToast('PIN Code should be 6 digits.', 'error');
+        return false;
+      }
+      return true;
+    }
+
+    return true;
+  }
+
+  function setStep(step) {
+    currentStep = Math.max(1, Math.min(TOTAL_STEPS, step));
+    const modal = document.getElementById(MODAL_ID);
+    if (!modal) return;
+
+    modal.querySelectorAll('.gb-step-pane').forEach((pane) => {
+      const n = Number(pane.dataset.stepPane);
+      const isCurrent = n === currentStep;
+      pane.hidden = !isCurrent;
+      pane.classList.toggle('active', isCurrent);
+    });
+
+    modal.querySelectorAll('.gb-step-pill').forEach((pill) => {
+      const n = Number(pill.dataset.stepTarget);
+      pill.classList.toggle('active', n === currentStep);
+      pill.classList.toggle('done', n < currentStep);
+      const numEl = pill.querySelector('.gb-step-num');
+      if (numEl) numEl.textContent = n < currentStep ? '✓' : String(n);
+    });
+
+    const fill = document.getElementById('gbProgressFill');
+    if (fill) {
+      fill.style.width = `${(currentStep / TOTAL_STEPS) * 100}%`;
+    }
+
+    // Focus first field of the new step
+    setTimeout(() => {
+      if (currentStep === 1) document.getElementById('gbName')?.focus();
+      if (currentStep === 2) document.getElementById('gbAddr1')?.focus();
+      if (currentStep === 3) document.getElementById('gbProperty')?.focus();
+    }, 60);
+  }
+
   function resetModalToForm() {
     const form = document.getElementById('gbForm');
     if (form) form.reset();
@@ -379,6 +550,7 @@
     if (estTxt) estTxt.textContent = '';
     document.getElementById('gbFormView').hidden = false;
     document.getElementById('gbSuccessView').hidden = true;
+    setStep(1);
   }
 
   function openBookingModal(opts = {}) {
