@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lead CRM — Waterproofing Care</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css?v=12" />
+  <link rel="stylesheet" href="/css/admin.css?v=12" />
+</head>
+<body class="admin-body">
+  <div id="adminAppView">
+  <header class="admin-header">
+    <div class="container admin-header-inner">
+      <div class="admin-title-group">
+        <a href="/" class="brand">
+          <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div>
+          <div class="brand-text">
+            <strong>Waterproofing Care</strong>
+            <span>Lead Management CRM</span>
+          </div>
+        </a>
+        <span class="admin-badge">Admin Panel</span>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary btn-sm" id="openAddLeadBtn">+ Add Lead</button>
+        <button type="button" class="btn btn-outline btn-sm" id="refreshAllBtn">Refresh</button>
+        <a href="/api/export/inspections.csv" class="btn btn-dark btn-sm">Export CSV</a>
+        <a href="/" class="btn btn-outline btn-sm">← Website</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+    <div class="admin-heading">
+      <div>
+        <h1>Inspections &amp; Lead Pipeline</h1>
+        <p>Every booking, callback, review, and checklist signup appears here live.</p>
+      </div>
+    </div>
+
+    <section class="kpi-grid" aria-label="Dashboard statistics">
+      <div class="kpi-card">
+        <small>Total Inspections</small>
+        <strong id="kpiTotalInsp">—</strong>
+        <span id="kpiNewInsp">— awaiting contact</span>
+      </div>
+      <div class="kpi-card">
+        <small>Projects Won</small>
+        <strong id="kpiWon">—</strong>
+        <span>Confirmed work orders</span>
+      </div>
+      <div class="kpi-card">
+        <small>Active Callbacks</small>
+        <strong id="kpiCallbacks">—</strong>
+        <span>Open callback queue</span>
+      </div>
+      <div class="kpi-card">
+        <small>Rating / Subscribers</small>
+        <strong id="kpiRating">—</strong>
+        <span id="kpiSubs">— newsletter emails</span>
+      </div>
+    </section>
+
+    <section class="admin-panel">
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab active" data-tab="inspections">Inspection Bookings</button>
+        <button type="button" class="admin-tab" data-tab="callbacks">Callbacks</button>
+        <button type="button" class="admin-tab" data-tab="reviews">Client Reviews</button>
+        <button type="button" class="admin-tab" data-tab="newsletter">Subscribers</button>
+      </div>
+
+      <div id="tab-inspections">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input type="search" id="inspSearch" placeholder="Search name, phone, city, service, ref ID..." />
+            <select id="inspStatusFilter" aria-label="Filter by status">
+              <option value="All">All Statuses</option>
+              <option value="New">New</option>
+              <option value="Contacted">Contacted</option>
+              <option value="Site Visited">Site Visited</option>
+              <option value="Quoted">Quoted</option>
+              <option value="Won">Won</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </div>
+          <span style="font-size:0.82rem;color:var(--ink-500);font-weight:500;" id="inspCountText"></span>
+        </div>
+        <div class="table-scroll">
+          <table class="crm-table">
+            <thead>
+              <tr>
+                <th>Ref ID</th>
+                <th>Client</th>
+                <th>Location</th>
+                <th>Scope &amp; Area</th>
+                <th>Visit Window</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inspTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-callbacks" hidden>
+        <div class="table-scroll">
+          <table class="crm-table">
+            <thead>
+              <tr><th>Ref ID</th><th>Name</th><th>Mobile</th><th>Note</th><th>Priority</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="cbTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-reviews" hidden>
+        <div class="table-scroll">
+          <table class="crm-table">
+            <thead>
+              <tr><th>Author</th><th>Rating</th><th>Scope</th><th>Comment</th><th>Visibility</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="revTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-newsletter" hidden>
+        <div class="table-scroll">
+          <table class="crm-table">
+            <thead>
+              <tr><th>ID</th><th>Email Address</th><th>Subscribed On</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="nlTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="leadModal" role="dialog" aria-modal="true" aria-labelledby="leadModalTitle">
+    <div class="modal-backdrop" data-close-lead></div>
+    <div class="modal-dialog narrow">
+      <div class="modal-header">
+        <h3 id="leadModalTitle">Lead Details</h3>
+        <button type="button" class="modal-close" data-close-lead aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="leadModalBody"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="addLeadModal" role="dialog" aria-modal="true" aria-labelledby="addLeadModalTitle">
+    <div class="modal-backdrop" data-close-add></div>
+    <div class="modal-dialog narrow">
+      <div class="modal-header">
+        <h3 id="addLeadModalTitle">Add Manual Lead</h3>
+        <button type="button" class="modal-close" data-close-add aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="addLeadForm" class="modal-form" novalidate>
+          <input type="text" name="name" placeholder="Client Full Name *" required />
+          <input type="tel" name="phone" placeholder="10-Digit Mobile *" maxlength="10" required />
+          <input type="text" name="addressLine1" placeholder="Address Line 1 (Flat/Building/Street)" />
+          <input type="text" name="addressLine2" placeholder="Address Line 2 (Landmark/Locality)" />
+          <input type="text" name="city" placeholder="City / Area (e.g. Wakad, Pune)" />
+          <select name="propertyType">
+            <option>Housing Society</option><option>Apartment / Flat</option><option>Independent Villa / Bungalow</option><option>Commercial / Office</option>
+          </select>
+          <select name="service">
+            <option>Terrace &amp; Roof Waterproofing</option>
+            <option>Bathroom &amp; Sunken Slab Waterproofing</option>
+            <option>Basement &amp; Retaining Wall</option>
+            <option>Exterior Wall &amp; Crack Sealing</option>
+            <option>Water Tank Waterproofing</option>
+            <option>Expansion Joint &amp; PU Injection</option>
+          </select>
+          <input type="number" name="area" placeholder="Approx. Area (sq.ft.)" value="1000" />
+          <textarea name="message" rows="2" placeholder="Inquiry notes from phone/walk-in..."></textarea>
+          <button type="submit" class="btn btn-primary btn-block">Save Lead to CRM</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /#adminAppView -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+  <script src="/js/admin.js?v=12"></script>
+</body>
+</html>

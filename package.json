@@ -1,0 +1,22 @@
+{
+  "name": "waterproofing-care-demo-website",
+  "version": "1.0.0",
+  "description": "Full-featured, responsive demo website and Node.js Lead CRM backend for a civil waterproofing company.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "waterproofing",
+    "demo",
+    "landing-page",
+    "nodejs",
+    "html-css-js",
+    "crm"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

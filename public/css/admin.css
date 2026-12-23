@@ -1,0 +1,281 @@
+/* ============================================================
+   Deccan Structural Care — Clean White & Cobalt Lead CRM (v6)
+   Stripe / Linear minimalist dashboard aesthetic
+   ============================================================ */
+
+.admin-body {
+  background: var(--cloud);
+  min-height: 100vh;
+}
+
+.admin-header {
+  background: #ffffff;
+  color: var(--ink-950);
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 500;
+}
+
+.admin-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.admin-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--cobalt-700);
+  background: var(--cobalt-50);
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+}
+
+.admin-main {
+  padding: 32px 24px 60px;
+}
+
+.admin-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.admin-heading h1 {
+  font-size: 1.85rem;
+}
+
+.admin-heading p {
+  color: var(--ink-500);
+  font-size: 0.94rem;
+  margin-top: 4px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.kpi-card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-xs);
+}
+
+.kpi-card small {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-500);
+}
+
+.kpi-card strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--ink-950);
+  margin: 6px 0 2px;
+  line-height: 1.1;
+}
+
+.kpi-card span {
+  font-size: 0.82rem;
+  color: var(--ink-500);
+}
+
+.admin-panel {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+
+.admin-tabs {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 22px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: #ffffff;
+}
+
+.admin-tab {
+  padding: 15px 0 13px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-500);
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.admin-tab:hover {
+  color: var(--ink-950);
+}
+
+.admin-tab.active {
+  color: var(--cobalt-600);
+  border-bottom-color: var(--cobalt-600);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.toolbar input,
+.toolbar select {
+  padding: 9px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  font-size: 0.86rem;
+  background: var(--cloud);
+  color: var(--ink-950);
+}
+
+.toolbar input {
+  min-width: 320px;
+  flex: 0 1 360px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.crm-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 1060px;
+  font-size: 0.86rem;
+}
+
+.crm-table th,
+.crm-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.crm-table th {
+  background: var(--cloud);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-500);
+  font-weight: 700;
+}
+
+.crm-table tbody tr:hover {
+  background: #fafcff;
+}
+
+.ref-code {
+  font-weight: 700;
+  color: var(--ink-950);
+  font-size: 0.82rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-select {
+  padding: 5px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.status-New { background: var(--cobalt-50); color: var(--cobalt-700); border-color: var(--cobalt-100); }
+.status-Contacted { background: var(--amber-100); color: #b45309; border-color: #fde68a; }
+.status-Site-Visited { background: #ede9fe; color: #6d28d9; border-color: #ddd6fe; }
+.status-Quoted { background: #ffedd5; color: #c2410c; border-color: #fed7aa; }
+.status-Won { background: var(--green-100); color: var(--green-700); border-color: #bbf7d0; }
+.status-Closed { background: var(--cloud); color: var(--ink-500); border-color: var(--line-strong); }
+
+.action-row {
+  display: flex;
+  gap: 6px;
+}
+
+.icon-btn {
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong);
+  background: #ffffff;
+  color: var(--ink-700);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.icon-btn:hover {
+  background: var(--cloud);
+  color: var(--ink-950);
+}
+
+.icon-btn.danger:hover {
+  background: var(--red-100);
+  color: var(--red-600);
+  border-color: #fecaca;
+}
+
+.empty-state {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--ink-500);
+}
+
+@media (max-width: 960px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .toolbar input {
+    min-width: 100%;
+    flex: 1 1 100%;
+  }
+}
